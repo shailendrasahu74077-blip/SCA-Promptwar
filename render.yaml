@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sca-promptwar-platform
+    env: node
+    plan: free
+    buildCommand: npm install && cd backend && npm install
+    startCommand: node start.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000

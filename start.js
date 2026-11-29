@@ -46,17 +46,21 @@ function openBrowser(url) {
   });
 }
 
-// Automatically open browser after short delay
-setTimeout(() => {
-  console.log('\n----------------------------------------------------------------');
-  console.log(`[READY] Opening platform in your web browser: ${APP_URL}`);
-  console.log('----------------------------------------------------------------');
-  console.log('\nPRE-CONFIGURED DEMO ACCOUNTS (Use 1-Click Buttons on Login Page):');
-  console.log('  1. Candidate:       rahul.sharma@example.com      / Candidate@123');
-  console.log('  2. HR Pro:          hr@infosys-demo.com           / HRpass@123');
-  console.log('  3. Company:         admin@techcorp.com            / Company@123');
-  console.log('  4. Super Admin:     admin@recruitment-trust.org   / Admin@123\n');
-  console.log('Press Ctrl + C to stop the platform server.\n');
+// Automatically open browser after short delay in local development
+if (process.env.NODE_ENV !== 'production') {
+  setTimeout(() => {
+    console.log('\n----------------------------------------------------------------');
+    console.log(`[READY] Opening platform in your web browser: ${APP_URL}`);
+    console.log('----------------------------------------------------------------');
+    console.log('\nPRE-CONFIGURED DEMO ACCOUNTS (Use 1-Click Buttons on Login Page):');
+    console.log('  1. Candidate:       rahul.sharma@example.com      / Candidate@123');
+    console.log('  2. HR Pro:          hr@infosys-demo.com           / HRpass@123');
+    console.log('  3. Company:         admin@techcorp.com            / Company@123');
+    console.log('  4. Super Admin:     admin@recruitment-trust.org   / Admin@123\n');
+    console.log('Press Ctrl + C to stop the platform server.\n');
 
-  openBrowser(APP_URL);
-}, 1200);
+    openBrowser(APP_URL);
+  }, 1200);
+} else {
+  console.log(`[Production] Server running at ${APP_URL}`);
+}
