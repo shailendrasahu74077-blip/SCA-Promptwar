@@ -609,16 +609,23 @@ function generateInitialData() {
   };
 }
 
-// Database Engine In-Memory + File Persistence with O(1) Index Maps
+// Database Engine In-Memory + File Persistence with O(1) Primary & Secondary Index Maps
 class DataStore {
   constructor() {
     this.data = null;
+    this.saveDebounceTimer = null;
     this.indexes = {
       usersByEmail: new Map(),
       usersById: new Map(),
       offersById: new Map(),
       offersByCode: new Map(),
       offersByToken: new Map(),
+      offersByCandidateId: new Map(),
+      offersByCompanyId: new Map(),
+      consentByCandidateId: new Map(),
+      consentByHrId: new Map(),
+      fraudReportsByReporterId: new Map(),
+      blacklistByStatus: new Map(),
       hashesBySha256: new Map(),
     };
     this.init();
@@ -630,6 +637,12 @@ class DataStore {
     this.indexes.offersById.clear();
     this.indexes.offersByCode.clear();
     this.indexes.offersByToken.clear();
+    this.indexes.offersByCandidateId.clear();
+    this.indexes.offersByCompanyId.clear();
+    this.indexes.consentByCandidateId.clear();
+    this.indexes.consentByHrId.clear();
+    this.indexes.fraudReportsByReporterId.clear();
+    this.indexes.blacklistByStatus.clear();
     this.indexes.hashesBySha256.clear();
 
     if (this.data.users) {
@@ -644,6 +657,58 @@ class DataStore {
         if (o.id) this.indexes.offersById.set(o.id, o);
         if (o.offer_code) this.indexes.offersByCode.set(o.offer_code, o);
         if (o.qr_code_token) this.indexes.offersByToken.set(o.qr_code_token, o);
+
+        if (o.candidate_id) {
+          if (!this.indexes.offersByCandidateId.has(o.candidate_id)) {
+            this.indexes.offersByCandidateId.set(o.candidate_id, []);
+          }
+          this.indexes.offersByCandidateId.get(o.candidate_id).push(o);
+        }
+
+        if (o.company_id) {
+          if (!this.indexes.offersByCompanyId.has(o.company_id)) {
+            this.indexes.offersByCompanyId.set(o.company_id, []);
+          }
+          this.indexes.offersByCompanyId.get(o.company_id).push(o);
+        }
+      }
+    }
+
+    if (this.data.consent_requests) {
+      for (const cr of this.data.consent_requests) {
+        if (cr.candidate_id) {
+          if (!this.indexes.consentByCandidateId.has(cr.candidate_id)) {
+            this.indexes.consentByCandidateId.set(cr.candidate_id, []);
+          }
+          this.indexes.consentByCandidateId.get(cr.candidate_id).push(cr);
+        }
+        if (cr.hr_id) {
+          if (!this.indexes.consentByHrId.has(cr.hr_id)) {
+            this.indexes.consentByHrId.set(cr.hr_id, []);
+          }
+          this.indexes.consentByHrId.get(cr.hr_id).push(cr);
+        }
+      }
+    }
+
+    if (this.data.fraud_reports) {
+      for (const fr of this.data.fraud_reports) {
+        if (fr.reporter_user_id) {
+          if (!this.indexes.fraudReportsByReporterId.has(fr.reporter_user_id)) {
+            this.indexes.fraudReportsByReporterId.set(fr.reporter_user_id, []);
+          }
+          this.indexes.fraudReportsByReporterId.get(fr.reporter_user_id).push(fr);
+        }
+      }
+    }
+
+    if (this.data.blacklist) {
+      for (const b of this.data.blacklist) {
+        const st = (b.status || 'under_investigation').toLowerCase();
+        if (!this.indexes.blacklistByStatus.has(st)) {
+          this.indexes.blacklistByStatus.set(st, []);
+        }
+        this.indexes.blacklistByStatus.get(st).push(b);
       }
     }
 
@@ -668,7 +733,7 @@ class DataStore {
       } else {
         console.log('[Database] Generating initial pre-seeded enterprise datasets...');
         this.data = generateInitialData();
-        this.save();
+        this.save(true);
         console.log('[Database] Initial dataset successfully created and saved.');
       }
       this.rebuildIndexes();
@@ -679,13 +744,38 @@ class DataStore {
     }
   }
 
-  save() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2), 'utf8');
-      this.rebuildIndexes();
-    } catch (err) {
-      console.error('[Database] Error saving data store to disk:', err.message);
+  save(sync = false) {
+    this.rebuildIndexes();
+
+    if (sync) {
+      try {
+        const tmpFile = `${DATA_FILE}.tmp`;
+        fs.writeFileSync(tmpFile, JSON.stringify(this.data, null, 2), 'utf8');
+        fs.renameSync(tmpFile, DATA_FILE);
+      } catch (err) {
+        fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2), 'utf8');
+      }
+      return;
     }
+
+    // Atomic debounced write-behind
+    if (this.saveDebounceTimer) {
+      clearTimeout(this.saveDebounceTimer);
+    }
+    this.saveDebounceTimer = setTimeout(() => {
+      try {
+        const tmpFile = `${DATA_FILE}.tmp`;
+        fs.writeFile(tmpFile, JSON.stringify(this.data, null, 2), 'utf8', (err) => {
+          if (!err) {
+            fs.rename(tmpFile, DATA_FILE, () => {});
+          } else {
+            fs.writeFile(DATA_FILE, JSON.stringify(this.data, null, 2), 'utf8', () => {});
+          }
+        });
+      } catch (e) {
+        // Safe fallback
+      }
+    }, 60);
   }
 
   // Generic query simulation helper
@@ -717,6 +807,26 @@ class DataStore {
     return this.indexes.offersByToken.get(token) || null;
   }
 
+  getOffersByCandidateId(candidateId) {
+    if (!candidateId) return [];
+    return this.indexes.offersByCandidateId.get(candidateId) || [];
+  }
+
+  getOffersByCompanyId(companyId) {
+    if (!companyId) return [];
+    return this.indexes.offersByCompanyId.get(companyId) || [];
+  }
+
+  getConsentByCandidateId(candidateId) {
+    if (!candidateId) return [];
+    return this.indexes.consentByCandidateId.get(candidateId) || [];
+  }
+
+  getConsentByHrId(hrId) {
+    if (!hrId) return [];
+    return this.indexes.consentByHrId.get(hrId) || [];
+  }
+
   getHashesBySha(sha) {
     if (!sha) return [];
     return this.indexes.hashesBySha256.get(sha) || [];
@@ -742,12 +852,16 @@ module.exports = {
   get blacklist() { return storeInstance.table('blacklist'); },
   get audit_logs() { return storeInstance.table('audit_logs'); },
   get notifications() { return storeInstance.table('notifications'); },
-  save: () => storeInstance.save(),
+  save: (sync = false) => storeInstance.save(sync),
   // Direct O(1) index methods
   getUserByEmail: (email) => storeInstance.getUserByEmail(email),
   getUserById: (id) => storeInstance.getUserById(id),
   getOfferByIdOrCode: (idOrCode) => storeInstance.getOfferByIdOrCode(idOrCode),
   getOfferByToken: (token) => storeInstance.getOfferByToken(token),
+  getOffersByCandidateId: (candidateId) => storeInstance.getOffersByCandidateId(candidateId),
+  getOffersByCompanyId: (companyId) => storeInstance.getOffersByCompanyId(companyId),
+  getConsentByCandidateId: (candidateId) => storeInstance.getConsentByCandidateId(candidateId),
+  getConsentByHrId: (hrId) => storeInstance.getConsentByHrId(hrId),
   getHashesBySha: (sha) => storeInstance.getHashesBySha(sha),
 };
 

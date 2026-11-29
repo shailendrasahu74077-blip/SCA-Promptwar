@@ -83,6 +83,9 @@ class FraudController {
         req
       });
 
+      const { cache } = require('../utils/cache.util');
+      cache.invalidatePrefix('GET:/api/admin/stats');
+
       return success(
         res,
         { report: newReport },
@@ -92,6 +95,49 @@ class FraudController {
     } catch (err) {
       console.error('[FraudController.submitReport] Error:', err);
       return error(res, 'Failed to submit fraud report.', 500);
+    }
+  }
+
+  static async submitAppeal(req, res) {
+    try {
+      const { id } = req.params;
+      const { justification, contactEmail } = req.body;
+      if (!justification || justification.trim().length < 10) {
+        return error(res, 'Please provide a detailed justification for the appeal (minimum 10 characters).', 400);
+      }
+
+      const entry = db.blacklist.find(b => b.id === id);
+      if (!entry) {
+        return error(res, 'Blacklist record not found.', 404);
+      }
+
+      const now = new Date().toISOString();
+      entry.status = 'appealed';
+      entry.appeal_status = 'Pending Review';
+      entry.appeal_justification = justification.trim();
+      entry.appeal_contact = contactEmail || req.user.email;
+      entry.appealed_at = now;
+      entry.updated_at = now;
+
+      db.save();
+
+      const { cache } = require('../utils/cache.util');
+      cache.invalidatePrefix('GET:/api/fraud/blacklist');
+      cache.invalidatePrefix('GET:/api/admin/stats');
+
+      AuditService.log({
+        userId: req.user.id,
+        userEmail: req.user.email,
+        action: 'BLACKLIST_APPEAL_SUBMITTED',
+        entityType: 'BLACKLIST',
+        entityId: id,
+        details: { entityName: entry.entity_name, justification },
+        req
+      });
+
+      return success(res, { entry }, 'Appeal submitted successfully. It will be assessed with high priority.');
+    } catch (err) {
+      return error(res, 'Failed to submit appeal.', 500);
     }
   }
 

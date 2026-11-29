@@ -7,9 +7,10 @@ const fs = require('fs');
 
 const env = require('./config/environment');
 const db = require('./config/database');
+const logger = require('./utils/logger');
 const errorHandler = require('./middleware/errorHandler.middleware');
 const { apiLimiter, authLimiter, uploadLimiter } = require('./middleware/rateLimiter.middleware');
-const { inputSanitizer, preventPathTraversal } = require('./middleware/security.middleware');
+const { inputSanitizer, preventPathTraversal, preventHPP } = require('./middleware/security.middleware');
 
 // Route imports
 const authRoutes = require('./routes/auth.routes');
@@ -26,6 +27,9 @@ const app = express();
 // High performance response compression (gzip / deflate)
 app.use(compression());
 
+// Structured request logging
+app.use(logger.httpMiddleware);
+
 // Security headers with Helmet
 app.use(helmet({
   contentSecurityPolicy: false, // Allows inline scripts for frontend dashboard interactions
@@ -39,15 +43,16 @@ app.use(helmet({
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
   credentials: true
 }));
 
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-// Input sanitization & Path traversal prevention
+// Input sanitization, HPP protection & Path traversal prevention
 app.use(inputSanitizer);
+app.use(preventHPP);
 app.use(preventPathTraversal);
 
 // Global API rate limiting
@@ -216,13 +221,30 @@ process.on('unhandledRejection', (reason, promise) => {
 
 // Start Server
 const server = app.listen(env.PORT, '0.0.0.0', () => {
-  console.log(`================================================================`);
-  console.log(`  Recruitment Offer Verification & Fraud Prevention Platform`);
-  console.log(`  Backend REST API Running at: http://localhost:${env.PORT}/api`);
-  console.log(`  Frontend Web Application at: http://localhost:${env.PORT}`);
-  console.log(`  Environment: ${env.NODE_ENV}`);
-  console.log(`================================================================`);
+  logger.info(`================================================================`);
+  logger.info(`  Recruitment Offer Verification & Fraud Prevention Platform`);
+  logger.info(`  Backend REST API Running at: http://localhost:${env.PORT}/api`);
+  logger.info(`  Frontend Web Application at: http://localhost:${env.PORT}`);
+  logger.info(`  Environment: ${env.NODE_ENV}`);
+  logger.info(`================================================================`);
 });
+
+// Graceful process shutdown
+function gracefulShutdown(signal) {
+  logger.info(`Received ${signal}. Flushing data to disk and terminating gracefully...`);
+  db.save(true);
+  server.close(() => {
+    logger.info('HTTP server cleanly closed.');
+    process.exit(0);
+  });
+  setTimeout(() => {
+    logger.warn('Forcing process shutdown after timeout.');
+    process.exit(1);
+  }, 4000).unref();
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 module.exports = { app, server };
 

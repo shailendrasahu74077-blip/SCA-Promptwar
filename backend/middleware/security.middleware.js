@@ -104,8 +104,46 @@ function preventPathTraversal(req, res, next) {
   next();
 }
 
+function preventHPP(req, res, next) {
+  if (req.query) {
+    for (const [key, val] of Object.entries(req.query)) {
+      if (Array.isArray(val) && key !== 'fields' && key !== 'status') {
+        req.query[key] = val[val.length - 1];
+      }
+    }
+  }
+  next();
+}
+
+/**
+ * Validate file binary header (magic bytes) to prevent executable spoofing
+ */
+function validateMagicBytes(filePath) {
+  try {
+    const fs = require('fs');
+    if (!fs.existsSync(filePath)) return false;
+    const fd = fs.openSync(filePath, 'r');
+    const buffer = Buffer.alloc(8);
+    fs.readSync(fd, buffer, 0, 8, 0);
+    fs.closeSync(fd);
+
+    // PDF magic bytes: %PDF (0x25 0x50 0x44 0x46)
+    const isPdf = buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+    // PNG magic bytes: \x89PNG (0x89 0x50 0x4E 0x47)
+    const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+    // JPEG magic bytes: 0xFF 0xD8 0xFF
+    const isJpg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+
+    return isPdf || isPng || isJpg;
+  } catch (err) {
+    return false;
+  }
+}
+
 module.exports = {
   inputSanitizer,
   preventPathTraversal,
+  preventHPP,
+  validateMagicBytes,
   sanitizeString,
 };

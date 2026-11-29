@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const db = require('../config/database');
 const { success, error } = require('../utils/response.util');
 const { fileSha256, generateCode, generateSecureToken } = require('../utils/hash.util');
@@ -7,12 +8,19 @@ const QRService = require('../services/qr.service');
 const AuditService = require('../services/audit.service');
 const NotificationService = require('../services/notification.service');
 const { validateOfferPayload } = require('../utils/validator');
+const { validateMagicBytes } = require('../middleware/security.middleware');
 
 class OfferController {
   static async uploadOffer(req, res) {
     try {
       if (!req.file) {
         return error(res, 'Please upload an offer letter document (PDF, JPG, or PNG).', 400);
+      }
+
+      // Security: Validate true binary header (magic bytes) to prevent executable masquerading
+      if (!validateMagicBytes(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+        return error(res, 'File rejected: Binary signature does not match authentic document formats (PDF, PNG, JPG).', 400);
       }
 
       validateOfferPayload(req.body);

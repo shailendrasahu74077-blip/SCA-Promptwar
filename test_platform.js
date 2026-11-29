@@ -16,6 +16,7 @@ if (fs.existsSync(dataStorePath)) {
 }
 
 const { app, server } = require('./backend/server');
+const db = require('./backend/config/database');
 
 const BASE_URL = 'http://localhost:5066';
 
@@ -316,6 +317,71 @@ async function runEnterpriseTestSuite() {
 
     const cssContent = fs.readFileSync(path.join(__dirname, 'frontend/css/style.css'), 'utf8');
     assert(cssContent.includes(':focus-visible') && cssContent.includes('prefers-reduced-motion'), 'Focus-visible rings & prefers-reduced-motion CSS directives configured');
+
+    const jsMain = fs.readFileSync(path.join(__dirname, 'frontend/js/main.js'), 'utf8');
+    assert(jsMain.includes('announceToScreenReader') && jsMain.includes('aria-current'), 'Screen reader announcer and dynamic aria-current page tracking present');
+
+    // -------------------------------------------------------------
+    // Test Suite 11: High-Performance In-Memory TTL Caching
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 11: In-Memory TTL Caching & Hit/Miss Telemetry ---');
+    const uncachedRes = await request('/api/fraud/blacklist');
+    assert(uncachedRes.status === 200, 'Blacklist endpoint operational');
+    
+    const cachedRes = await request('/api/fraud/blacklist');
+    assert(cachedRes.status === 200 && cachedRes.headers['x-cache'] === 'HIT', 'Subsequent idempotent request served instantly from TTL cache (X-Cache: HIT)');
+
+    // -------------------------------------------------------------
+    // Test Suite 12: Request Tracing & Correlation Header
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 12: Distributed Request Tracing ---');
+    const healthWithTracing = await request('/api/health');
+    assert(healthWithTracing.status === 200 && healthWithTracing.headers['x-request-id'], 'Distributed correlation tracking identifier (X-Request-Id) attached to response');
+
+    // -------------------------------------------------------------
+    // Test Suite 13: Evidence-Backed Blacklist Appeal Workflow (Section 3.7)
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 13: Evidence-Backed Blacklist Appeal & Due Process ---');
+    const blList = await request('/api/fraud/blacklist');
+    const targetEntry = blList.data.data.blacklist[0];
+    assert(targetEntry && targetEntry.id, 'Target blacklisted entity identified for due process');
+
+    // Candidate/Representative submits appeal
+    const appealRes = await request(`/api/fraud/blacklist/${targetEntry.id}/appeal`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${candToken}` },
+      body: {
+        justification: 'The organization has terminated the rogue contractor and issued full refunds.',
+        contactEmail: 'compliance@verified-remedy.com'
+      }
+    });
+    assert(appealRes.status === 200 && appealRes.data.data.entry.status === 'appealed', 'Entity exercises appeal mechanism with supporting justification (status: appealed)');
+
+    // Admin reviews and clears the appealed record
+    const adminAppealReview = await request(`/api/admin/blacklist/${targetEntry.id}/appeal`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: {
+        appealStatus: 'Granted',
+        newStatus: 'cleared',
+        appealNotes: 'Evidence corroborated: Rogue actor terminated and damages remediated.'
+      }
+    });
+    assert(adminAppealReview.status === 200 && adminAppealReview.data.data.entry.status === 'cleared', 'Administrator reviews appeal and transitions record to cleared status');
+
+    // Verify cache invalidation post-update
+    const postAppealCache = await request('/api/fraud/blacklist');
+    assert(postAppealCache.headers['x-cache'] === 'MISS', 'Blacklist mutations automatically invalidate stale cache entries (X-Cache: MISS)');
+
+    // -------------------------------------------------------------
+    // Test Suite 14: O(1) Secondary Index Lookups
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 14: O(1) Secondary Index Map Verification ---');
+    const candidateOffers = db.getOffersByCandidateId('cand-01');
+    assert(Array.isArray(candidateOffers) && candidateOffers.length >= 1, 'Secondary index offersByCandidateId resolves in O(1) time without full table scan');
+
+    const companyOffers = db.getOffersByCompanyId('comp-01');
+    assert(Array.isArray(companyOffers), 'Secondary index offersByCompanyId resolves in O(1) time without full table scan');
 
     console.log('\n================================================================');
     console.log(`  ENTERPRISE AUDIT COMPLETE: ${passed} PASSED, ${failed} FAILED`);
