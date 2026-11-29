@@ -383,6 +383,40 @@ async function runEnterpriseTestSuite() {
     const companyOffers = db.getOffersByCompanyId('comp-01');
     assert(Array.isArray(companyOffers), 'Secondary index offersByCompanyId resolves in O(1) time without full table scan');
 
+    // -------------------------------------------------------------
+    // Test Suite 15: Corporate Authoritative Verification & HR Association
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 15: Corporate Authoritative Issuer Decision & HR Association ---');
+    // Login as corporate organization
+    const compLogin = await request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'admin@techcorp.com', password: 'Company@123' }
+    });
+    assert(compLogin.status === 200 && compLogin.data.data.token, 'Company Administrator login succeeds with signed JWT');
+    const compToken = compLogin.data.data.token;
+
+    // HR associates with company
+    const hrAssoc = await request('/api/hr/associate-company', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${hrToken}` },
+      body: { companyId: 'comp-01', designation: 'Lead Talent Partner' }
+    });
+    assert(hrAssoc.status === 200 && hrAssoc.data.data.hrProfile.company_id === 'comp-01', 'HR professional associates account with registered company domain');
+
+    // Company fetches candidate-submitted verification queue
+    const compQueue = await request('/api/companies/verification-requests', {
+      headers: { Authorization: `Bearer ${compToken}` }
+    });
+    assert(compQueue.status === 200 && Array.isArray(compQueue.data.data.requests), 'Company accesses candidate verification queue for its organization');
+
+    // Company officially confirms offer authenticity
+    const compDecision = await request('/api/companies/verify-offer/off-01', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${compToken}` },
+      body: { decision: 'confirm', notes: 'Corporate payroll and HR registry match confirmed.' }
+    });
+    assert(compDecision.status === 200 && compDecision.data.data.offer.is_issuer_confirmed === true, 'Authoritative Corporate Issuer confirms offer authenticity (issuer_confirmed: true)');
+
     console.log('\n================================================================');
     console.log(`  ENTERPRISE AUDIT COMPLETE: ${passed} PASSED, ${failed} FAILED`);
     console.log('================================================================\n');

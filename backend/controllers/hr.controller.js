@@ -206,6 +206,57 @@ class HRController {
       return error(res, 'Failed to submit compensation request.', 500);
     }
   }
+
+  static async associateCompany(req, res) {
+    try {
+      const { companyId, designation, corporateEmail } = req.body;
+      if (!companyId) {
+        return error(res, 'Please provide the target company identifier.', 400);
+      }
+      const company = db.companies.find(c => c.id === companyId || c.name.toLowerCase() === companyId.toLowerCase());
+      if (!company) {
+        return error(res, 'Company record not found on platform.', 404);
+      }
+
+      let hrProfile = db.hr_profiles.find(h => h.user_id === req.user.id);
+      const now = new Date().toISOString();
+      if (!hrProfile) {
+        hrProfile = {
+          id: `hr-${Date.now()}`,
+          user_id: req.user.id,
+          company_id: company.id,
+          full_name: req.user.email.split('@')[0],
+          designation: designation || 'Talent Acquisition Partner',
+          corporate_email: corporateEmail || req.user.email,
+          verification_status: 'verified',
+          created_at: now,
+          updated_at: now
+        };
+        db.hr_profiles.push(hrProfile);
+      } else {
+        hrProfile.company_id = company.id;
+        if (designation) hrProfile.designation = designation;
+        if (corporateEmail) hrProfile.corporate_email = corporateEmail;
+        hrProfile.updated_at = now;
+      }
+
+      db.save();
+
+      AuditService.log({
+        userId: req.user.id,
+        userEmail: req.user.email,
+        action: 'HR_ASSOCIATED_WITH_COMPANY',
+        entityType: 'HR_PROFILE',
+        entityId: hrProfile.id,
+        details: { companyName: company.name, companyId: company.id },
+        req
+      });
+
+      return success(res, { hrProfile, companyName: company.name }, 'HR professional successfully associated with company.');
+    } catch (err) {
+      return error(res, 'Failed to associate with company.', 500);
+    }
+  }
 }
 
 module.exports = HRController;

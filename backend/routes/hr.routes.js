@@ -11,5 +11,6 @@ router.get('/dashboard', HRController.getDashboardStats);
 router.get('/verification-requests', HRController.getVerificationRequests);
 router.post('/verify-offer/:id', HRController.verifyOffer);
 router.post('/request-consent', HRController.requestCompensationAccess);
+router.post('/associate-company', HRController.associateCompany);
 
 module.exports = router;

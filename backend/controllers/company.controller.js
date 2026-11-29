@@ -217,6 +217,64 @@ class CompanyController {
       return error(res, 'Failed to load company stats.', 500);
     }
   }
+
+  static async getVerificationRequests(req, res) {
+    try {
+      let company = db.companies.find(c => c.user_id === req.user.id);
+      if (!company && db.companies.length > 0) company = db.companies[0];
+      if (!company) return error(res, 'Company record not found.', 404);
+
+      // Find all offers uploaded for this company by candidates
+      const requests = db.offers.filter(o => 
+        (o.company_id === company.id || o.company_name.toLowerCase().includes(company.name.toLowerCase())) &&
+        o.uploaded_by_role === 'candidate'
+      );
+
+      return success(res, { requests, companyName: company.name }, 'Candidate verification requests retrieved.');
+    } catch (err) {
+      return error(res, 'Failed to retrieve verification requests.', 500);
+    }
+  }
+
+  static async confirmOrRejectOffer(req, res) {
+    try {
+      const { id } = req.params;
+      const { decision, notes } = req.body; // 'confirm' | 'reject'
+      if (!decision || !['confirm', 'reject'].includes(decision)) {
+        return error(res, 'Invalid decision. Must be "confirm" or "reject".', 400);
+      }
+
+      let company = db.companies.find(c => c.user_id === req.user.id);
+      if (!company && db.companies.length > 0) company = db.companies[0];
+
+      const offer = db.getOfferByIdOrCode(id) || db.offers.find(o => o.id === id);
+      if (!offer) return error(res, 'Offer record not found.', 404);
+
+      const now = new Date().toISOString();
+      const isConfirmed = decision === 'confirm';
+      offer.verification_status = isConfirmed ? 'verified' : 'rejected';
+      offer.is_issuer_confirmed = isConfirmed;
+      offer.issuer_confirmed_at = now;
+      offer.issuer_decision_notes = notes || (isConfirmed ? 'Confirmed by corporate issuer' : 'Rejected: Offer not recognized by issuing company');
+      offer.updated_at = now;
+
+      db.save();
+
+      AuditService.log({
+        userId: req.user.id,
+        userEmail: req.user.email,
+        action: isConfirmed ? 'COMPANY_OFFER_CONFIRMED' : 'COMPANY_OFFER_REJECTED',
+        entityType: 'OFFER',
+        entityId: offer.id,
+        details: { companyName: company?.name, decision, notes },
+        req
+      });
+
+      return success(res, { offer }, `Offer has been officially ${isConfirmed ? 'verified & confirmed' : 'rejected'}.`);
+    } catch (err) {
+      return error(res, 'Failed to process corporate verification decision.', 500);
+    }
+  }
 }
 
 module.exports = CompanyController;

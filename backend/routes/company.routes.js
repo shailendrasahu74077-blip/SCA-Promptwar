@@ -14,4 +14,8 @@ router.post('/offers', authorizeRoles('company', 'admin'), CompanyController.iss
 router.get('/hrs', authorizeRoles('company', 'admin'), CompanyController.getCompanyHRs);
 router.get('/dashboard', authorizeRoles('company', 'admin'), CompanyController.getDashboardStats);
 
+// Corporate verification of candidate-submitted offers (Section 2.3 & 3.2)
+router.get('/verification-requests', authorizeRoles('company', 'admin'), CompanyController.getVerificationRequests);
+router.post('/verify-offer/:id', authorizeRoles('company', 'admin'), CompanyController.confirmOrRejectOffer);
+
 module.exports = router;
