@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corporate Profile - Company Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #059669, #047857);">🏢</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#34d399;">Company Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Organization</li>
+        <li>
+          <a href="/company/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Dashboard</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/issued-offers.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📜</span>
+              <span>Issued Offers Registry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/manage-hr.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Authorized HR Staff</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/company-profile.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>🏛️</span>
+              <span>Corporate Profile</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#059669;">T</div>
+          <div>
+            <div class="user-meta-name">TechCorp Solutions</div>
+            <div class="user-meta-email">admin@techcorp.com</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Corporate Identity & Domain Verification</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:840px;margin:0 auto;">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Corporate Profile & Domain Security</div>
+              <span class="badge badge-verified" id="profile-status-badge">✓ Verified Corporate</span>
+            </div>
+            <div class="card-body">
+              <form id="company-profile-form" onsubmit="handleCompanyProfileSubmit(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-comp-id">Unique Company ID</label>
+                    <input type="text" id="prof-comp-id" class="form-control" disabled>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-comp-name">Registered Company Name <span class="required">*</span></label>
+                    <input type="text" id="prof-comp-name" class="form-control" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-website">Official Website URL <span class="required">*</span></label>
+                    <input type="url" id="prof-website" class="form-control" required placeholder="https://company.com">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-domain">Corporate Email Domain <span class="required">*</span></label>
+                    <input type="text" id="prof-domain" class="form-control" required placeholder="company.com">
+                    <div class="form-text">Used to validate authorized HR email addresses</div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-cin">Registration Number (CIN / LLPIN)</label>
+                    <input type="text" id="prof-cin" class="form-control" placeholder="e.g. CIN-U72200KA2015PTC081234">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-industry">Industry Sector</label>
+                    <input type="text" id="prof-industry" class="form-control" placeholder="Technology & Cloud Services">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="prof-address">Corporate Headquarters Address</label>
+                  <textarea id="prof-address" class="form-control" rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem;">
+                  Save Corporate Profile
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (requireAuth(['company', 'admin'])) {
+        loadCompanyProfileDetails();
+      }
+    });
+
+    async function loadCompanyProfileDetails() {
+      try {
+        const res = await apiCall('/companies/profile');
+        const c = res.data.company;
+
+        document.getElementById('prof-comp-id').value = c.company_code || c.id;
+        document.getElementById('prof-comp-name').value = c.name || '';
+        document.getElementById('prof-website').value = c.website || '';
+        document.getElementById('prof-domain').value = c.corporate_domain || '';
+        document.getElementById('prof-cin').value = c.registration_number || '';
+        document.getElementById('prof-industry').value = c.industry || '';
+        document.getElementById('prof-address').value = c.address || '';
+      } catch (err) {
+        showToast('Failed to load company profile: ' + err.message, 'danger');
+      }
+    }
+
+    async function handleCompanyProfileSubmit(e) {
+      e.preventDefault();
+      try {
+        await apiCall('/companies/profile', 'PUT', {
+          name: document.getElementById('prof-comp-name').value,
+          website: document.getElementById('prof-website').value,
+          corporateDomain: document.getElementById('prof-domain').value,
+          registrationNumber: document.getElementById('prof-cin').value,
+          industry: document.getElementById('prof-industry').value,
+          address: document.getElementById('prof-address').value,
+        });
+        showToast('Corporate profile updated successfully.', 'success');
+      } catch (err) {
+        showToast('Update failed: ' + err.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Recruitment Trust Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 10%, #eff6ff 0%, #f8fafc 70%);">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header style="padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-color);background:#ffffff;">
+    <a href="/" class="brand-logo">
+      <div class="brand-icon">🛡️</div>
+      <span>TrustRecruit<span style="color:var(--primary);">.AI</span></span>
+    </a>
+    <a href="/login.html" class="btn btn-sm btn-outline">Sign In</a>
+  </header>
+
+  <main id="main-content" style="flex:1;display:flex;align-items:center;justify-content:center;padding:2.5rem 1.5rem;">
+    <div style="background:#ffffff;border:1px solid var(--border-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);max-width:540px;width:100%;padding:2.25rem;">
+      <div style="text-align:center;margin-bottom:1.75rem;">
+        <h2 style="font-size:1.5rem;margin-bottom:0.35rem;">Create Your Account</h2>
+        <p style="color:var(--text-muted);font-size:0.875rem;">Join the nationwide ecosystem for authentic recruitment</p>
+      </div>
+
+      <form onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label for="reg-role">I am registering as: <span class="required">*</span></label>
+          <select id="reg-role" class="form-control" onchange="toggleRoleFields(this.value)">
+            <option value="candidate">Job Candidate (Verify offers & manage CTC privacy)</option>
+            <option value="hr">HR Professional (Verify candidate offers & request CTC)</option>
+            <option value="company">Company / Organization (Issue offers & manage HR)</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-fullname">Full Name <span class="required">*</span></label>
+            <input type="text" id="reg-fullname" class="form-control" placeholder="e.g. John Doe" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone Number</label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="+91 9876543210">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email Address <span class="required">*</span></label>
+          <input type="email" id="reg-email" class="form-control" placeholder="name@domain.com" required>
+          <div class="form-text" id="email-hint">For HR & Companies, please use your official corporate email domain.</div>
+        </div>
+
+        <div class="form-row" id="corporate-fields" style="display:none;">
+          <div class="form-group">
+            <label for="reg-company">Company / Organization Name</label>
+            <input type="text" id="reg-company" class="form-control" placeholder="e.g. TechCorp Solutions">
+          </div>
+          <div class="form-group">
+            <label for="reg-designation">Designation / Role Title</label>
+            <input type="text" id="reg-designation" class="form-control" placeholder="e.g. Talent Acquisition Lead">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password <span class="required">*</span></label>
+          <input type="password" id="reg-password" class="form-control" placeholder="At least 8 characters" required minlength="8">
+        </div>
+
+        <div style="font-size:0.775rem;color:var(--text-muted);margin-bottom:1.25rem;">
+          By signing up, you agree to comply with our Data Protection and Fraud Intelligence Reporting standards.
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.75rem;font-size:0.95rem;">
+          Create Account
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:1.5rem;font-size:0.875rem;color:var(--text-muted);">
+        Already have an account? <a href="/login.html" style="font-weight:600;">Sign In Here</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    function toggleRoleFields(role) {
+      const corpFields = document.getElementById('corporate-fields');
+      const emailHint = document.getElementById('email-hint');
+      if (role === 'hr' || role === 'company') {
+        corpFields.style.display = 'grid';
+        emailHint.textContent = 'Corporate domain email is required for authoritative HR / Company verification.';
+      } else {
+        corpFields.style.display = 'none';
+        emailHint.textContent = 'We will send offer verification alerts to this address.';
+      }
+    }
+  </script>
+</body>
+</html>

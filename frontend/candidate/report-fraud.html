@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Fraud - Candidate Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link active">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Recruitment Fraud Reporting System</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:860px;margin:0 auto;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">File an Evidence-Backed Complaint</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+                  Protect the job market. Reports undergo independent administrative review prior to blacklist publishing.
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <form onsubmit="handleFraudReportSubmit(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Reported Entity / Agency Name <span class="required">*</span></label>
+                    <input type="text" name="reportedEntityName" class="form-control" placeholder="e.g. Apex Global Talent Solutions" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Entity Classification <span class="required">*</span></label>
+                    <select name="reportedEntityType" class="form-control" required>
+                      <option value="agency">Recruitment Agency</option>
+                      <option value="recruiter">Individual Recruiter</option>
+                      <option value="company">Fake Company</option>
+                      <option value="offer_letter">Counterfeit Offer Letter</option>
+                      <option value="website">Impersonation Website</option>
+                      <option value="fee_scam">Upfront Fee Demand</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Entity Website / Domain</label>
+                    <input type="text" name="entityWebsite" class="form-control" placeholder="e.g. http://apex-talent-scam.in">
+                  </div>
+                  <div class="form-group">
+                    <label>Contact Email / Phone</label>
+                    <input type="text" name="entityEmail" class="form-control" placeholder="e.g. recruiter@apex-talent-scam.in">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Fraud Category <span class="required">*</span></label>
+                  <select name="category" class="form-control" required>
+                    <option value="Recruitment Fee Scam">Recruitment Fee Scam (Demanding upfront security/training money)</option>
+                    <option value="Impersonation & Fake Offer">Corporate Impersonation & Forged Offer Letter</option>
+                    <option value="Salary Manipulation">Salary & CTC Manipulation</option>
+                    <option value="Forged Signatures">Forged Signatures / Seals</option>
+                    <option value="Fake Job Portal">Phishing Job Portal / Domain</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Incident Details & Evidence Narrative <span class="required">*</span></label>
+                  <textarea name="description" class="form-control" rows="4" placeholder="Detail the interactions, dates, payment solicitations, or fraudulent promises..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Supporting Evidence Attachment (Screenshots, PDF, Emails)</label>
+                  <input type="file" name="evidenceFile" class="form-control" accept=".png,.jpg,.jpeg,.pdf">
+                  <div class="form-text">Upload WhatsApp chat logs, UPI receipts, or fake offer PDFs. (Max 10MB)</div>
+                </div>
+
+                <div class="alert-box alert-warning" style="font-size:0.8rem;">
+                  ⚖️ <strong>Legal & Transparency Safeguard:</strong> Submitting a report initiates an investigation. Per platform guidelines, entities are notified and granted a right to respond before blacklist classification.
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg" style="width:100%;">
+                  🚨 Submit Fraud Complaint for Investigation
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- My Past Reports -->
+          <div class="card" style="margin-top:2rem;">
+            <div class="card-header">
+              <div class="card-title">My Tracked Fraud Complaints</div>
+            </div>
+            <div class="card-body" id="my-fraud-reports-container">
+              Loading your submitted complaints...
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/candidate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'hr', 'company', 'admin']);
+      loadMyFraudReports();
+    });
+  </script>
+</body>
+</html>

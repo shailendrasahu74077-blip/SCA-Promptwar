@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verified Compensation Profile - Candidate Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link active">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Verified Compensation Profile</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/candidate/consent-requests.html" class="btn btn-sm btn-outline">Review Recruiter Permissions</a>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:800px;margin:0 auto;">
+
+          <!-- Verified Offer Reference Banner -->
+          <div id="verified-offer-notice"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Salary & Compensation Breakdown</div>
+              <div id="comp-status-badge">
+                <span class="badge badge-pending">Loading Status...</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <form id="compensation-form" onsubmit="handleCompensationSubmit(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="comp-ctc">Annual Gross CTC (INR) <span class="required">*</span></label>
+                    <input type="number" id="comp-ctc" class="form-control" required placeholder="e.g. 2400000">
+                    <div class="form-text">Primary cost-to-company headline figure.</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="comp-fixed">Fixed Base Salary Component</label>
+                    <input type="number" id="comp-fixed" class="form-control" placeholder="e.g. 2000000">
+                    <div class="form-text">Guaranteed fixed pay without performance multipliers.</div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="comp-variable">Variable / Performance Bonus</label>
+                    <input type="number" id="comp-variable" class="form-control" placeholder="e.g. 300000">
+                  </div>
+                  <div class="form-group">
+                    <label for="comp-stocks">Annual Stock / ESOP Grants</label>
+                    <input type="number" id="comp-stocks" class="form-control" placeholder="e.g. 100000">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="comp-bonus">One-Time Joining Bonus</label>
+                  <input type="number" id="comp-bonus" class="form-control" placeholder="e.g. 150000">
+                </div>
+
+                <div style="background:#eff6ff;padding:1rem;border-radius:var(--radius-sm);border:1px solid #bfdbfe;font-size:0.85rem;color:#1e40af;margin-bottom:1.5rem;">
+                  🔐 <strong>Privacy Guarantee:</strong> This information is strictly encrypted. Recruiters and employers can only view fields that you explicitly approve in the <strong>Consent Matrix</strong>.
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Compensation Profile</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/candidate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'admin']);
+      loadCandidateCompensation();
+    });
+  </script>
+</body>
+</html>

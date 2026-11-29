@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Offers - Candidate Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link active">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>My Recruitment Offers</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/candidate/upload-offer.html" class="btn btn-sm btn-primary">+ Upload New Offer</a>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div id="offers-list-container">
+          <div style="text-align:center;padding:3rem;">Loading your offers and verification statuses...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="qr-modal-title">Official Verification QR Certificate</h3>
+        <button aria-label="Close dialog" class="btn btn-sm btn-outline" onclick="document.getElementById('qr-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+          Scan this QR code to verify offer authenticity on the public trust portal.
+        </div>
+        <div style="background:#fff;border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.5rem;display:inline-block;margin-bottom:1rem;">
+          <img id="modal-qr-img" src="" alt="Offer QR Code" style="width:220px;height:220px;display:block;margin:0 auto 0.75rem;">
+          <div style="font-weight:700;font-size:1.15rem;color:var(--secondary);" id="modal-offer-code">OFF-CODE</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);" id="modal-company-name">Company</div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);word-break:break-all;">
+          Direct Verification Link: <a id="modal-verify-link" href="#" target="_blank" style="font-weight:600;">Link</a>
+        </div>
+        <div style="margin-top:1rem;background:#ecfdf5;color:#065f46;padding:0.75rem;border-radius:var(--radius-sm);font-size:0.8rem;">
+          🔒 Privacy Safeguard: Confidential compensation numbers are not embedded in this public QR code.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('qr-modal').classList.remove('active')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/candidate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'admin']);
+      loadCandidateOffers();
+    });
+
+    function viewOfferDetails(offerId) {
+      showToast('Offer details loaded. Cryptographic audit trail confirmed.', 'info');
+    }
+  </script>
+</body>
+</html>

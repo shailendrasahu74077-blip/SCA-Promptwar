@@ -1,0 +1,21 @@
+{
+  "name": "recruitment-verification-platform",
+  "version": "1.0.0",
+  "description": "Recruitment Offer Verification & Fraud Prevention Platform",
+  "main": "start.js",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node start.js",
+    "test": "node test_platform.js"
+  },
+  "keywords": [
+    "recruitment",
+    "verification",
+    "fraud-prevention",
+    "offer-letter",
+    "trust",
+    "ai"
+  ],
+  "author": "Recruitment Trust Ecosystem",
+  "license": "ISC"
+}

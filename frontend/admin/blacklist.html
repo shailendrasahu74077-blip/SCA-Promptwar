@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraud Blacklist & Appeals - Admin Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #7c3aed, #4c1d95);">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#c084fc;">Super Administrator</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Administration</li>
+        <li>
+          <a href="/admin/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Overview & Telemetry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/manage-users.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Manage Users</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/company-verification.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🏢</span>
+              <span>Company Verification</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Fraud & Intelligence</li>
+        <li>
+          <a href="/admin/fraud-reports.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Fraud Investigations</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/evidence-review.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🔎</span>
+              <span>Evidence Review</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/blacklist.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>⛔</span>
+              <span>Fraud Blacklist & Appeals</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#7c3aed;">A</div>
+          <div>
+            <div class="user-meta-name">Root Administrator</div>
+            <div class="user-meta-email">admin@recruitment-trust.org</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Centralized Recruitment Fraud Blacklist</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm btn-danger" onclick="document.getElementById('add-blacklist-modal').classList.add('active')">+ Add Blacklist Record</button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:1100px;margin:0 auto;">
+
+          <div class="alert-box alert-warning">
+            <div>
+              ⚖️ <strong>Evidence-Backed Due Process:</strong> In accordance with Section 3.7, no entity is permanently blacklisted solely on unsubstantiated complaints. Every record incorporates evidence review, the right to respond, and active appeal mechanisms.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Fraud Intelligence Blacklist Registry</div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Entity / Agency Name</th>
+                    <th>Classification</th>
+                    <th>Impersonation Domain / Code</th>
+                    <th>Status</th>
+                    <th>Substantiated Grounds</th>
+                    <th>Appeal Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="blacklist-table-body">
+                  <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading blacklist records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Blacklist Modal -->
+  <div id="add-blacklist-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-bl-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div id="add-bl-modal-title" style="font-weight:700;font-size:1.15rem;color:var(--danger);">Add Fraud Blacklist Entry</div>
+        <button aria-label="Close dialog" class="btn btn-sm btn-outline" onclick="document.getElementById('add-blacklist-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-bl-name">Fraudulent Entity / Agency Name <span class="required">*</span></label>
+          <input type="text" id="new-bl-name" class="form-control" placeholder="e.g. Counterfeit Agency Ltd" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-bl-type">Classification <span class="required">*</span></label>
+            <select id="new-bl-type" class="form-control">
+              <option value="Fraudulent Recruitment Agency">Fraudulent Recruitment Agency</option>
+              <option value="Impersonation Domain">Impersonation Domain / Host</option>
+              <option value="Predatory Recruiter">Predatory Recruiter Account</option>
+              <option value="Counterfeit Offer Ring">Counterfeit Offer Ring</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-bl-domain">Domain / Website</label>
+            <input type="text" id="new-bl-domain" class="form-control" placeholder="e.g. fake-careers-host.top">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="new-bl-reason">Substantiated Reason & Violation <span class="required">*</span></label>
+          <textarea id="new-bl-reason" class="form-control" rows="3" placeholder="Detail confirmed predatory fees, forged documents, or impersonation..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('add-blacklist-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-danger" onclick="handleAddBlacklistSubmit()">Register Blacklist Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appeal & Dispute Modal -->
+  <div id="appeal-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="appeal-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div id="appeal-modal-title" style="font-weight:700;font-size:1.15rem;color:var(--secondary);">Process Blacklist Dispute / Appeal</div>
+        <button aria-label="Close dialog" class="btn btn-sm btn-outline" onclick="document.getElementById('appeal-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="appeal-id">
+        <div style="margin-bottom:1rem;font-size:0.95rem;">
+          Entity: <strong id="appeal-entity-name">-</strong>
+        </div>
+
+        <div class="form-group">
+          <label for="appeal-review-status">Appeal Status <span class="required">*</span></label>
+          <select id="appeal-review-status" class="form-control">
+            <option value="Appeal Received - Under Hearing">Appeal Received - Under Hearing</option>
+            <option value="Appeal Upheld (Record Cleared)">Appeal Upheld (Record Cleared)</option>
+            <option value="Appeal Rejected (Sanction Maintained)">Appeal Rejected (Sanction Maintained)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="appeal-new-status">Update Blacklist Entry Status</label>
+          <select id="appeal-new-status" class="form-control">
+            <option value="appealed">Appealed (Dispute Active)</option>
+            <option value="substantiated">Substantiated (Maintained)</option>
+            <option value="cleared">Cleared (Removed from Active Blacklist)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="appeal-review-notes">Hearing Notes & Evidence Findings</label>
+          <textarea id="appeal-review-notes" class="form-control" rows="3" placeholder="Enter findings from corporate counsel or entity representations..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('appeal-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAppealReview()">Save Appeal Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['admin'])) {
+        loadBlacklist();
+      }
+    });
+
+    async function handleAddBlacklistSubmit() {
+      const entityName = document.getElementById('new-bl-name').value.trim();
+      const entityType = document.getElementById('new-bl-type').value;
+      const domainOrWebsite = document.getElementById('new-bl-domain').value.trim();
+      const reason = document.getElementById('new-bl-reason').value.trim();
+
+      if (!entityName || !reason) {
+        showToast('Please provide both entity name and reason.', 'warning');
+        return;
+      }
+
+      try {
+        await apiCall('/admin/blacklist', 'POST', {
+          entityName,
+          entityType,
+          domainOrWebsite,
+          reason,
+          status: 'substantiated'
+        });
+
+        showToast('Entity added to fraud blacklist.', 'success');
+        document.getElementById('add-blacklist-modal').classList.remove('active');
+        loadBlacklist();
+      } catch (err) {
+        showToast('Failed to add blacklist entry: ' + err.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

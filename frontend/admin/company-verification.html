@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Verification - Admin Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #7c3aed, #4c1d95);">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#c084fc;">Super Administrator</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Administration</li>
+        <li>
+          <a href="/admin/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Overview & Telemetry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/manage-users.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Manage Users</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/company-verification.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>🏢</span>
+              <span>Company Verification</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Fraud & Intelligence</li>
+        <li>
+          <a href="/admin/fraud-reports.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Fraud Investigations</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/evidence-review.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🔎</span>
+              <span>Evidence Review</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/blacklist.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>⛔</span>
+              <span>Fraud Blacklist & Appeals</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#7c3aed;">A</div>
+          <div>
+            <div class="user-meta-name">Root Administrator</div>
+            <div class="user-meta-email">admin@recruitment-trust.org</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Corporate Entity Verification Queue</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Corporate Verification Applications</div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Company Code</th>
+                  <th>Company Name</th>
+                  <th>Corporate Domain</th>
+                  <th>CIN / Registration</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="company-verification-table-body">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading applications...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['admin'])) {
+        loadCompanyQueue();
+      }
+    });
+
+    async function loadCompanyQueue() {
+      const tableBody = document.getElementById('company-verification-table-body');
+      try {
+        const res = await apiCall('/admin/companies');
+        const companies = res.data.companies;
+
+        tableBody.innerHTML = companies.map(c => `
+          <tr>
+            <td><strong>${escapeHtml(c.company_code)}</strong></td>
+            <td>
+              <strong>${escapeHtml(c.name)}</strong>
+              <div style="font-size:0.75rem;color:var(--text-muted);"><a href="${escapeHtml(c.website)}" target="_blank">${escapeHtml(c.website || 'No website')}</a></div>
+            </td>
+            <td><code>${escapeHtml(c.corporate_domain || '-')}</code></td>
+            <td>${escapeHtml(c.registration_number || '-')}</td>
+            <td>${renderStatusBadge(c.verification_status)}</td>
+            <td>
+              <div style="display:flex;gap:0.35rem;">
+                <button class="btn btn-sm btn-success" onclick="reviewCompany('${c.id}', 'verified')">Approve</button>
+                <button class="btn btn-sm btn-danger" onclick="reviewCompany('${c.id}', 'rejected')">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;">Failed to load companies: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function reviewCompany(id, status) {
+      try {
+        await apiCall(`/admin/companies/${id}/review`, 'POST', { status });
+        showToast(`Company status updated to ${status}.`, 'success');
+        loadCompanyQueue();
+      } catch (err) {
+        showToast('Update failed: ' + err.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

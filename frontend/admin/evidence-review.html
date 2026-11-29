@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evidence Review & Forensics - Admin Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #7c3aed, #4c1d95);">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#c084fc;">Super Administrator</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Administration</li>
+        <li>
+          <a href="/admin/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Overview & Telemetry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/manage-users.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Manage Users</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/company-verification.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🏢</span>
+              <span>Company Verification</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Fraud & Intelligence</li>
+        <li>
+          <a href="/admin/fraud-reports.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Fraud Investigations</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/evidence-review.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>🔎</span>
+              <span>Evidence Review</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/blacklist.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>⛔</span>
+              <span>Fraud Blacklist & Appeals</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#7c3aed;">A</div>
+          <div>
+            <div class="user-meta-name">Root Administrator</div>
+            <div class="user-meta-email">admin@recruitment-trust.org</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Document Evidence Review & Forensics</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:1040px;margin:0 auto;">
+
+          <div class="alert-box alert-info">
+            <div>
+              🔬 <strong>Forensic Evidence Ledger:</strong> All evidence attachments submitted by candidates and recruiters are linked to unique complaint codes and retained for administrative audit and law enforcement coordination.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Attached Fraud Evidence Repository</div>
+            </div>
+            <div class="card-body" id="evidence-list-container">
+              Loading evidence records...
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (requireAuth(['admin'])) {
+        loadEvidenceRepository();
+      }
+    });
+
+    async function loadEvidenceRepository() {
+      const container = document.getElementById('evidence-list-container');
+      try {
+        const res = await apiCall('/admin/fraud-reports');
+        const reports = res.data.reports;
+
+        const allEvidence = [];
+        reports.forEach(r => {
+          if (r.evidence && r.evidence.length > 0) {
+            r.evidence.forEach(e => {
+              allEvidence.push({
+                ...e,
+                complaintCode: r.complaint_code,
+                entityName: r.reported_entity_name,
+                category: r.category
+              });
+            });
+          }
+        });
+
+        if (allEvidence.length === 0) {
+          container.innerHTML = '<div style="text-align:center;padding:2rem;color:#64748b;">No evidence files currently logged.</div>';
+          return;
+        }
+
+        container.innerHTML = allEvidence.map(ev => `
+          <div style="border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1rem;background:#fff;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700;font-size:1rem;margin-bottom:0.25rem;">📎 ${escapeHtml(ev.file_name)}</div>
+              <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;">
+                Linked Complaint: <strong>${escapeHtml(ev.complaintCode)}</strong> • Entity: <strong>${escapeHtml(ev.entityName)}</strong> (${escapeHtml(ev.category)})
+              </div>
+              <div style="font-size:0.85rem;color:var(--text-main);">${escapeHtml(ev.description || 'Submitted evidence')}</div>
+            </div>
+            <div>
+              <span class="badge badge-verified">Logged in Ledger</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="alert-box alert-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

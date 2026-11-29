@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Offer Letter - Candidate Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link active">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Upload Recruitment Offer Letter</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/candidate/my-offers.html" class="btn btn-sm btn-outline">My Offers</a>
+        </div>
+      </header>
+
+      <main class="dashboard-content" style="max-width:900px;margin:0 auto;">
+        <!-- Alert Box for Duplicate Pre-check -->
+        <div id="upload-duplicate-alert" class="alert-box alert-warning" style="display:none;"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Document Ingestion & Cryptographic Fingerprinting</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">PDF, JPG, or PNG files up to 10MB</div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <form id="offer-upload-form">
+              <!-- Dropzone -->
+              <div id="offer-dropzone" class="dropzone-container">
+                <input type="file" id="offer-file-input" name="file" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" required>
+                <div class="dropzone-icon">📁</div>
+                <div class="dropzone-text">Click or drag & drop offer letter here</div>
+                <div class="dropzone-subtext">Automated SHA-256 duplicate detection and issuer verification will be performed</div>
+              </div>
+
+              <!-- Preview Box -->
+              <div id="file-preview-box" class="file-preview-box" style="display:none;">
+                <div class="file-info">
+                  <div style="font-size:1.5rem;">📄</div>
+                  <div>
+                    <div id="preview-file-name" class="file-name">-</div>
+                    <div id="preview-file-size" class="file-size">-</div>
+                  </div>
+                </div>
+                <div id="preview-file-hash" style="font-size:0.75rem;font-family:monospace;color:var(--text-muted);background:var(--bg-alt);padding:0.35rem 0.75rem;border-radius:var(--radius-sm);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  SHA-256 Digest Ready
+                </div>
+              </div>
+
+              <!-- Form Metadata Fields -->
+              <div style="margin-top:2rem;">
+                <h4 style="margin-bottom:1rem;font-size:1.05rem;">Extracted & Confirmed Offer Details</h4>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Candidate Full Name <span class="required">*</span></label>
+                    <input type="text" name="candidateName" class="form-control" placeholder="Candidate Name as on Offer" required value="Rahul Sharma">
+                  </div>
+                  <div class="form-group">
+                    <label>Issuing Company Name <span class="required">*</span></label>
+                    <input type="text" name="companyName" class="form-control" placeholder="e.g. TechCorp Global Solutions" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Job Designation <span class="required">*</span></label>
+                    <input type="text" name="jobDesignation" class="form-control" placeholder="e.g. Senior Software Engineer" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" name="department" class="form-control" placeholder="e.g. Cloud Platform Engineering" value="Engineering">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Annual CTC (INR) <span class="required">*</span></label>
+                    <input type="number" name="annualCtc" class="form-control" placeholder="e.g. 2400000" required step="10000">
+                    <div class="form-text">Gross annual compensation. Confidential; never displayed publicly on QR scans.</div>
+                  </div>
+                  <div class="form-group">
+                    <label>Expected Joining Date</label>
+                    <input type="date" name="joiningDate" class="form-control">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Document Issue Date</label>
+                    <input type="date" name="issueDate" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label>Issuing Authority / HR Signatory</label>
+                    <input type="text" name="issuingAuthority" class="form-control" placeholder="e.g. Head of Talent Acquisition">
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:1rem;margin-top:1.5rem;">
+                <button type="reset" class="btn btn-outline">Clear</button>
+                <button type="submit" class="btn btn-primary btn-lg">Upload & Check Integrity</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Success QR Modal -->
+  <div id="upload-success-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="color:var(--success);">✓ Offer Uploaded Successfully</h3>
+        <button class="btn btn-sm btn-outline" onclick="window.location.href='/candidate/my-offers.html'">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;">
+          Your offer letter has been cryptographically cataloged. An authoritative verification token and QR certificate have been generated.
+        </p>
+
+        <div style="background:#fff;border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.5rem;display:inline-block;margin-bottom:1.5rem;box-shadow:var(--shadow-sm);">
+          <img id="success-qr-img" src="" alt="Verification QR Code" style="width:200px;height:200px;display:block;margin:0 auto 0.75rem;">
+          <div style="font-weight:700;font-size:1.1rem;color:var(--secondary);" id="success-offer-code">OFF-2026-XXXX</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);" id="success-company-name">Company</div>
+        </div>
+
+        <div style="font-size:0.8rem;color:var(--text-muted);word-break:break-all;">
+          Public Verification Link: <a id="success-verify-link" href="#" target="_blank" style="font-weight:600;">Link</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="window.location.href='/candidate/my-offers.html'">View My Offers</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/upload.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'admin']);
+    });
+  </script>
+</body>
+</html>

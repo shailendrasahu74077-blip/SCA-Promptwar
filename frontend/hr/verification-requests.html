@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Requests & Consent - HR Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#38bdf8;">HR Professional Hub</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/hr/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>HR Dashboard</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/hr/verify-offer.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🔍</span>
+              <span>Verify Offers Queue</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/hr/verification-requests.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>🔐</span>
+              <span>Compensation Consent</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Integrity & Alerts</li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Report Recruitment Fraud</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#0284c7;">V</div>
+          <div>
+            <div class="user-meta-name">Vikram Malhotra</div>
+            <div class="user-meta-email">hr@infosys-demo.com</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Candidate Compensation Consent Requests</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/hr/verify-offer.html" class="btn btn-sm btn-primary">Open Verification Queue</a>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:1080px;margin:0 auto;">
+
+          <div class="alert-box alert-info">
+            <div>
+              🔐 <strong>Consent-Governed Compensation:</strong> In compliance with the Digital Personal Data Protection standards, candidate compensation can only be viewed after explicit authorization is granted by the candidate.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Dispatched Compensation Requests</div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Request Code</th>
+                    <th>Candidate</th>
+                    <th>Requested Fields</th>
+                    <th>Status</th>
+                    <th>Expiry Date</th>
+                    <th>Authorized Data</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-consent-table-body">
+                  <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading consent requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Consented Data Viewer Modal -->
+  <div id="consented-data-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="font-weight:700;font-size:1.15rem;color:var(--secondary);">Authorized Candidate Compensation</div>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('consented-data-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:1rem;color:var(--text-muted);font-size:0.875rem;">
+          The candidate has granted you permission to view the following verified salary components:
+        </div>
+
+        <div id="consented-data-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;background:var(--bg-alt);padding:1.25rem;border-radius:var(--radius-md);">
+          Loading...
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('consented-data-modal').classList.remove('active')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/hr.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['hr', 'admin'])) {
+        loadHRConsentHistory();
+      }
+    });
+
+    async function loadHRConsentHistory() {
+      const tableBody = document.getElementById('hr-consent-table-body');
+      if (!tableBody) return;
+
+      try {
+        const res = await apiCall('/consent/history');
+        const requests = res.data.requests;
+
+        if (requests.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#64748b;">No compensation access requests dispatched yet.</td></tr>`;
+          return;
+        }
+
+        tableBody.innerHTML = requests.map(r => {
+          const isApproved = r.status === 'approved' && !r.isExpired;
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.request_code)}</strong></td>
+              <td>
+                <strong>${escapeHtml(r.candidateName)}</strong>
+                <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(r.candidateHeadline || '')}</div>
+              </td>
+              <td><span style="font-size:0.85rem;">${(r.fields_requested || []).join(', ')}</span></td>
+              <td>${renderStatusBadge(r.status)}</td>
+              <td>${formatDate(r.expires_at)}</td>
+              <td>
+                ${isApproved ? `
+                  <button class="btn btn-sm btn-success" onclick="viewAuthorizedCompensation('${r.candidate_id}')">View Salary Data</button>
+                ` : `
+                  <span style="font-size:0.8rem;color:var(--text-muted);">Access Restricted</span>
+                `}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;">Failed to load requests: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function viewAuthorizedCompensation(candidateId) {
+      try {
+        const res = await apiCall(`/consent/candidate/${candidateId}`);
+        const c = res.data.compensation;
+
+        const container = document.getElementById('consented-data-fields');
+        if (!container) return;
+
+        let html = '';
+        if (c.currentCtc !== undefined) html += `<div><span class="stat-label">Annual CTC</span><div style="font-weight:700;font-size:1.1rem;color:var(--primary);">${formatCurrency(c.currentCtc)}</div></div>`;
+        if (c.fixedComponent !== undefined) html += `<div><span class="stat-label">Fixed Base</span><div style="font-weight:600;">${formatCurrency(c.fixedComponent)}</div></div>`;
+        if (c.variableComponent !== undefined) html += `<div><span class="stat-label">Variable Component</span><div style="font-weight:600;">${formatCurrency(c.variableComponent)}</div></div>`;
+        if (c.stocksValue !== undefined) html += `<div><span class="stat-label">Stock Grants</span><div style="font-weight:600;">${formatCurrency(c.stocksValue)}</div></div>`;
+        if (c.joiningBonus !== undefined) html += `<div><span class="stat-label">Joining Bonus</span><div style="font-weight:600;">${formatCurrency(c.joiningBonus)}</div></div>`;
+
+        container.innerHTML = html || '<div>No specific fields authorized.</div>';
+        document.getElementById('consented-data-modal').classList.add('active');
+      } catch (err) {
+        showToast('Failed to retrieve salary data: ' + err.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consent Matrix - Candidate Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link active">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Compensation Consent Matrix</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recruiter & Employer Access Permissions</div>
+              <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+                Control precisely which compensation details prospective employers can view. Revoke access instantly at any time.
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Requesting Entity</th>
+                  <th>Scope & Purpose</th>
+                  <th>Consent Status</th>
+                  <th>Expires On</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="consent-requests-table-body">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading consent records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Granular Consent Approval Modal -->
+  <div id="approve-consent-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="font-weight:700;font-size:1.15rem;color:var(--secondary);">Authorize Compensation Access</div>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('approve-consent-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="approve-req-id">
+        <p style="margin-bottom:1rem;color:var(--text-muted);font-size:0.9rem;">
+          Select the specific fields you authorize <strong id="approve-company-name">the recruiter</strong> to inspect:
+        </p>
+
+        <div style="margin-bottom:1.5rem;">
+          <label class="toggle-item">
+            <span><strong>Annual Gross CTC</strong></span>
+            <input type="checkbox" id="grant-ctc" checked>
+          </label>
+          <label class="toggle-item">
+            <span><strong>Fixed Base Salary</strong></span>
+            <input type="checkbox" id="grant-fixed" checked>
+          </label>
+          <label class="toggle-item">
+            <span><strong>Variable / Performance Component</strong></span>
+            <input type="checkbox" id="grant-variable">
+          </label>
+          <label class="toggle-item">
+            <span><strong>Stocks / Equity Value</strong></span>
+            <input type="checkbox" id="grant-stocks">
+          </label>
+          <label class="toggle-item">
+            <span><strong>Joining Bonus Details</strong></span>
+            <input type="checkbox" id="grant-bonus" checked>
+          </label>
+        </div>
+
+        <div class="alert-box alert-warning" style="font-size:0.8rem;">
+          ⚠️ <strong>Consent Expiration:</strong> Access will automatically expire after 30 days, or immediately upon manual revocation.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('approve-consent-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-success" onclick="submitConsentApproval()">Grant Authorized Access</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/candidate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'admin']);
+      loadConsentRequests();
+    });
+  </script>
+</body>
+</html>

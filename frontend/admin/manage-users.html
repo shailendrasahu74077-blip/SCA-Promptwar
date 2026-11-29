@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - Admin Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #7c3aed, #4c1d95);">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#c084fc;">Super Administrator</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Administration</li>
+        <li>
+          <a href="/admin/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Overview & Telemetry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/manage-users.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Manage Users</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/company-verification.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🏢</span>
+              <span>Company Verification</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Fraud & Intelligence</li>
+        <li>
+          <a href="/admin/fraud-reports.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Fraud Investigations</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/evidence-review.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🔎</span>
+              <span>Evidence Review</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/blacklist.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>⛔</span>
+              <span>Fraud Blacklist & Appeals</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#7c3aed;">A</div>
+          <div>
+            <div class="user-meta-name">Root Administrator</div>
+            <div class="user-meta-email">admin@recruitment-trust.org</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Platform User Management</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Registered Stakeholders</div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User / Display Name</th>
+                  <th>Email Address</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table-body">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['admin'])) {
+        loadUsersManagement();
+      }
+    });
+  </script>
+</body>
+</html>

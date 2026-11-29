@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authorized HR Staff - Company Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #059669, #047857);">🏢</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#34d399;">Company Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Organization</li>
+        <li>
+          <a href="/company/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Dashboard</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/issued-offers.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📜</span>
+              <span>Issued Offers Registry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/manage-hr.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Authorized HR Staff</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/company/company-profile.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🏛️</span>
+              <span>Corporate Profile</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#059669;">T</div>
+          <div>
+            <div class="user-meta-name">TechCorp Solutions</div>
+            <div class="user-meta-email">admin@techcorp.com</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Authorized HR Representatives</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div style="max-width:960px;margin:0 auto;">
+
+          <div class="alert-box alert-info">
+            <div>
+              👥 <strong>Corporate Verification Authorization:</strong> Only HR representatives listed below with verified corporate domain emails are authorized to verify candidate offers and request compensation consent on behalf of your organization.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Authorized HR Representatives</div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>HR Representative Name</th>
+                    <th>Official Corporate Email</th>
+                    <th>HR Designation</th>
+                    <th>Employee ID</th>
+                    <th>Authorization Status</th>
+                  </tr>
+                </thead>
+                <tbody id="company-hrs-table-body">
+                  <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading authorized personnel...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/company.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['company', 'admin'])) {
+        loadCompanyHRs();
+      }
+    });
+  </script>
+</body>
+</html>

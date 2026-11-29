@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraud Investigations - Admin Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon" style="background:linear-gradient(135deg, #7c3aed, #4c1d95);">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role" style="color:#c084fc;">Super Administrator</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Administration</li>
+        <li>
+          <a href="/admin/dashboard.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>📊</span>
+              <span>Overview & Telemetry</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/manage-users.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>👥</span>
+              <span>Manage Users</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/company-verification.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🏢</span>
+              <span>Company Verification</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="nav-category">Fraud & Intelligence</li>
+        <li>
+          <a href="/admin/fraud-reports.html" class="sidebar-link active">
+            <div class="sidebar-link-content">
+              <span>🚨</span>
+              <span>Fraud Investigations</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/evidence-review.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>🔎</span>
+              <span>Evidence Review</span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/blacklist.html" class="sidebar-link">
+            <div class="sidebar-link-content">
+              <span>⛔</span>
+              <span>Fraud Blacklist & Appeals</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:#7c3aed;">A</div>
+          <div>
+            <div class="user-meta-name">Root Administrator</div>
+            <div class="user-meta-email">admin@recruitment-trust.org</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Recruitment Fraud Investigation Queue</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/admin/blacklist.html" class="btn btn-sm btn-outline">View Blacklist</a>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Submitted Fraud Complaints</div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Complaint Code</th>
+                  <th>Reported Entity</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Reported Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-fraud-table-body">
+                <tr><td colspan="7" style="text-align:center;padding:2rem;">Loading complaints...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Investigation Review Modal -->
+  <div id="fraud-review-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fraud-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div id="fraud-modal-title" style="font-weight:700;font-size:1.15rem;color:var(--danger);">Recruitment Fraud Investigation & Blacklisting</div>
+        <button aria-label="Close dialog" class="btn btn-sm btn-outline" onclick="document.getElementById('fraud-review-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="modal-report-id">
+
+        <div style="background:var(--bg-alt);padding:1rem;border-radius:var(--radius-md);margin-bottom:1.25rem;">
+          <div style="margin-bottom:0.35rem;"><strong>Complaint Code:</strong> <code id="modal-fraud-code">-</code></div>
+          <div style="margin-bottom:0.35rem;"><strong>Reported Entity:</strong> <span id="modal-fraud-entity" style="font-weight:700;">-</span></div>
+          <div style="margin-bottom:0.35rem;"><strong>Category:</strong> <span id="modal-fraud-category">-</span></div>
+          <div><strong>Details:</strong> <span id="modal-fraud-desc" style="font-size:0.875rem;">-</span></div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <h4 style="font-size:0.9rem;margin-bottom:0.5rem;">Submitted Evidence References:</h4>
+          <div id="modal-fraud-evidence">Loading...</div>
+        </div>
+
+        <div class="form-group">
+          <label for="decision-status">Investigation Finding <span class="required">*</span></label>
+          <select id="decision-status" class="form-control" required onchange="handleDecisionChange(this.value)">
+            <option value="substantiated">Substantiated (Evidence Confirms Fraud Allegation)</option>
+            <option value="under_investigation">Under Active Investigation</option>
+            <option value="cleared">Cleared (Allegation Unsubstantiated)</option>
+            <option value="appealed">Appealed (Under Dispute Review)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="decision-notes">Administrative Review Notes</label>
+          <textarea id="decision-notes" class="form-control" rows="2" placeholder="Record evidence analysis, verification checks with brand protection..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="decision-action">Final Directive & Law Enforcement Advisory</label>
+          <input type="text" id="decision-action" class="form-control" placeholder="e.g. Entity added to Global Recruitment Blacklist. Phishing domain takedown requested.">
+        </div>
+
+        <div class="form-group" style="margin-top:1rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;color:var(--danger);cursor:pointer;">
+            <input type="checkbox" id="decision-blacklist-check" checked>
+            <span>Automatically Add Entity To Centralized Recruitment Fraud Blacklist</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('fraud-review-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-danger" onclick="submitFraudDecision()">Finalize Investigation</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['admin'])) {
+        loadAdminFraudReports();
+      }
+    });
+
+    function handleDecisionChange(val) {
+      const chk = document.getElementById('decision-blacklist-check');
+      if (chk) chk.checked = (val === 'substantiated');
+    }
+  </script>
+</body>
+</html>

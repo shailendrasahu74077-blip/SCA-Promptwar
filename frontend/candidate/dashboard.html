@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Dashboard - Recruitment Trust Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">Candidate Portal</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/candidate/dashboard.html" class="sidebar-link active">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/upload-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">📤 Upload Offer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/my-offers.html" class="sidebar-link">
+            <span class="sidebar-link-content">📄 My Offers</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Privacy & Security</li>
+        <li>
+          <a href="/candidate/compensation.html" class="sidebar-link">
+            <span class="sidebar-link-content">💰 Verified CTC</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/consent-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔐 Consent Matrix</span>
+            <span class="sidebar-link-badge" id="stat-pending-consents">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Fraud</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar">C</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Rahul Sharma</div>
+            <div class="user-meta-email">Candidate</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>Candidate Trust Overview</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/candidate/upload-offer.html" class="btn btn-sm btn-primary">+ Upload Offer</a>
+          <select class="quick-switch-select" onchange="window.location.href=this.value">
+            <option value="/candidate/dashboard.html" selected>Role: Candidate</option>
+            <option value="/hr/dashboard.html">Role: HR Professional</option>
+            <option value="/company/dashboard.html">Role: Company</option>
+            <option value="/admin/dashboard.html">Role: Administrator</option>
+          </select>
+        </div>
+      </header>
+
+      <main id="main-content" class="dashboard-content">
+        <!-- Metric Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Offers Uploaded</div>
+              <div class="stat-value" id="stat-total-offers">0</div>
+              <div class="stat-trend">Registered in ledger</div>
+            </div>
+            <div class="stat-icon icon-blue">📄</div>
+          </div>
+
+          <div class="stat-card stat-green">
+            <div>
+              <div class="stat-label">Verified Offers</div>
+              <div class="stat-value" id="stat-verified-offers" style="color:var(--success);">0</div>
+              <div class="stat-trend">QR validation enabled</div>
+            </div>
+            <div class="stat-icon icon-green">✓</div>
+          </div>
+
+          <div class="stat-card stat-amber">
+            <div>
+              <div class="stat-label">Pending Verification</div>
+              <div class="stat-value" id="stat-pending-offers" style="color:var(--warning);">0</div>
+              <div class="stat-trend">Awaiting HR / Issuer check</div>
+            </div>
+            <div class="stat-icon icon-amber">⏳</div>
+          </div>
+
+          <div class="stat-card stat-red">
+            <div>
+              <div class="stat-label">Integrity / Duplicate Flags</div>
+              <div class="stat-value" id="stat-flagged-offers" style="color:var(--danger);">0</div>
+              <div class="stat-trend">Requires manual review</div>
+            </div>
+            <div class="stat-icon icon-rose">⚠️</div>
+          </div>
+        </div>
+
+        <!-- Recent Offers Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">My Recent Recruitment Offers</div>
+            <a href="/candidate/my-offers.html" class="btn btn-sm btn-outline">View All Offers</a>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Offer Code</th>
+                  <th>Issuing Company</th>
+                  <th>Designation</th>
+                  <th>Annual CTC</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-offers-table-body">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading offers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Consent Requests -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active Recruiter Consent Requests</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Employers requesting permission to view your verified salary breakdown</div>
+            </div>
+            <a href="/candidate/consent-requests.html" class="btn btn-sm btn-outline">Manage Permissions</a>
+          </div>
+          <div class="card-body" id="recent-consents-container">
+            Loading consent requests...
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/candidate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      requireAuth(['candidate', 'admin']);
+      loadCandidateDashboard();
+    });
+
+    function viewOfferDetails(offerId) {
+      window.location.href = '/candidate/my-offers.html';
+    }
+  </script>
+</body>
+</html>

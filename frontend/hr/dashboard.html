@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Dashboard - Recruitment Trust Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="sidebar-brand-name">TrustRecruit</div>
+          <span class="sidebar-brand-role">HR Professional Hub</span>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="nav-category">Main</li>
+        <li>
+          <a href="/hr/dashboard.html" class="sidebar-link active">
+            <span class="sidebar-link-content">📊 Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/hr/verify-offer.html" class="sidebar-link">
+            <span class="sidebar-link-content">🔍 Verify Offer Letters</span>
+          </a>
+        </li>
+        <li>
+          <a href="/hr/verification-requests.html" class="sidebar-link">
+            <span class="sidebar-link-content">📋 Verification Queue</span>
+          </a>
+        </li>
+
+        <li class="nav-category">Integrity & Risk</li>
+        <li>
+          <a href="/candidate/report-fraud.html" class="sidebar-link">
+            <span class="sidebar-link-content">🚨 Report Suspicious Recruiter</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-profile">
+          <div class="user-avatar" style="background:linear-gradient(135deg, #059669, #047857);">H</div>
+          <div style="overflow:hidden;">
+            <div class="user-meta-name">Vikram Malhotra</div>
+            <div class="user-meta-email">Infosys TA Lead</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearAuth()" title="Logout" style="padding:0.35rem 0.6rem;">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <button class="mobile-menu-btn">☰</button>
+          <div class="topbar-title">
+            <h1>HR Professional & Verification Hub</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/hr/verify-offer.html" class="btn btn-sm btn-primary">Process Pending Queue</a>
+          <button class="btn btn-sm btn-outline" onclick="clearAuth()">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Telemetry Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card stat-amber">
+            <div>
+              <div class="stat-label">Pending Verification</div>
+              <div class="stat-value" id="hr-stat-pending" style="color:var(--warning);">-</div>
+              <div class="stat-trend">Candidate offers awaiting issuer review</div>
+            </div>
+            <div class="stat-icon icon-amber">⏳</div>
+          </div>
+
+          <div class="stat-card stat-green">
+            <div>
+              <div class="stat-label">Verified Authentic</div>
+              <div class="stat-value" id="hr-stat-verified" style="color:var(--success);">-</div>
+              <div class="stat-trend">Confirmed authentic corporate offers</div>
+            </div>
+            <div class="stat-icon icon-green">✓</div>
+          </div>
+
+          <div class="stat-card stat-red">
+            <div>
+              <div class="stat-label">Flagged / Duplicates</div>
+              <div class="stat-value" id="hr-stat-flagged" style="color:var(--danger);">-</div>
+              <div class="stat-trend">Requires manual forgery inspection</div>
+            </div>
+            <div class="stat-icon icon-rose">⚠️</div>
+          </div>
+
+          <div class="stat-card stat-purple">
+            <div>
+              <div class="stat-label">Salary Consent Requests</div>
+              <div class="stat-value" id="hr-stat-consents" style="color:#7c3aed;">-</div>
+              <div class="stat-trend">Field-level candidate permissions</div>
+            </div>
+            <div class="stat-icon icon-purple">🔐</div>
+          </div>
+        </div>
+
+        <!-- Verification Queue Table -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pending Offer Verification Queue</div>
+              <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+                Review submitted offer letters, perform duplicate checks, and authoritative issuer confirmation.
+              </div>
+            </div>
+            <a href="/hr/verify-offer.html" class="btn btn-sm btn-outline">Full Review Terminal</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Offer Code</th>
+                  <th>Candidate Name</th>
+                  <th>Company</th>
+                  <th>Job Designation</th>
+                  <th>Verification Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="hr-recent-queue-body">
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading verification requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Verification Integrity Checklist Banner -->
+        <div class="alert-box alert-info" style="margin-top:2rem;">
+          <div>
+            🛡️ <strong>HR Verification Protocol:</strong> When authenticating candidate offers, verify that the issuing company identity is registered, digital signatures align with HR signatory records, and check for duplicate checksum flags.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Verification Review Modal -->
+  <div id="verify-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="font-weight:700;font-size:1.15rem;color:var(--secondary);">Offer Verification Review Terminal</div>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('verify-modal').classList.remove('active')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="verify-offer-id">
+
+        <!-- Duplicate Warning Alert Box -->
+        <div id="modal-duplicate-alert" class="alert-box alert-warning" style="display:none;margin-bottom:1rem;"></div>
+
+        <div style="background:var(--bg-alt);padding:1rem;border-radius:var(--radius-md);margin-bottom:1.25rem;font-size:0.875rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div><strong>Offer Code:</strong> <span id="modal-verify-offercode">-</span></div>
+            <div><strong>Candidate:</strong> <span id="modal-verify-candidate">-</span></div>
+            <div><strong>Company:</strong> <span id="modal-verify-company">-</span></div>
+            <div><strong>Designation:</strong> <span id="modal-verify-designation">-</span></div>
+            <div><strong>Annual CTC:</strong> <span id="modal-verify-ctc">-</span></div>
+            <div><strong>Document Hash:</strong> <code id="modal-verify-hash" style="font-size:0.75rem;">-</code></div>
+          </div>
+        </div>
+
+        <!-- Issuer Confirmation Checklist -->
+        <div style="margin-bottom:1.25rem;">
+          <h4 style="font-size:0.95rem;margin-bottom:0.75rem;">Issuer Verification Checklist</h4>
+          
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <input type="checkbox" id="verify-issuer-confirmed" checked>
+            <label for="verify-issuer-confirmed" style="font-size:0.85rem;cursor:pointer;">Confirmed against internal issued offer registry</label>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <input type="checkbox" id="verify-signature-valid" checked>
+            <label for="verify-signature-valid" style="font-size:0.85rem;cursor:pointer;">Digital signature / Signatory authority confirmed authentic</label>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" id="verify-tampering-detected">
+            <label for="verify-tampering-detected" style="font-size:0.85rem;color:var(--danger);cursor:pointer;">Document tampering or salary manipulation detected</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Verification Decision <span class="required">*</span></label>
+          <select id="verify-decision-status" class="form-control">
+            <option value="verified">Verified (Authentic Offer Confirmed)</option>
+            <option value="requires_manual_verification">Requires Manual Verification (Secondary Review)</option>
+            <option value="rejected">Rejected (Counterfeit / Manipulated Offer)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Audit & Verification Notes</label>
+          <textarea id="verify-decision-notes" class="form-control" rows="3" placeholder="Enter findings, verification registry reference, or investigation notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('verify-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitVerificationDecision()">Submit Verification Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/hr.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (requireAuth(['hr', 'admin'])) {
+        loadHRDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
