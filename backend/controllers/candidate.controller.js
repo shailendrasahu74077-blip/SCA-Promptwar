@@ -1,5 +1,5 @@
 const db = require('../config/database');
-const { success, error } = require('../utils/response.util');
+const { success, error, projectFields } = require('../utils/response.util');
 const AuditService = require('../services/audit.service');
 const NotificationService = require('../services/notification.service');
 
@@ -56,17 +56,17 @@ class CandidateController {
         return success(res, { offers: [] }, 'No candidate profile found.');
       }
 
-      const offers = db.offers
-        .filter(o => o.candidate_id === candidate.id)
-        .map(offer => {
-          const verifications = db.offer_verifications.filter(v => v.offer_id === offer.id);
-          const hashInfo = db.document_hashes.find(h => h.offer_id === offer.id);
-          return {
-            ...offer,
-            verifications,
-            fileHash: hashInfo?.sha256_hash || offer.file_hash,
-          };
-        });
+      const rawOffers = db.getOffersByCandidateId ? db.getOffersByCandidateId(candidate.id) : db.offers.filter(o => o.candidate_id === candidate.id);
+      const offers = rawOffers.map(offer => {
+        const verifications = db.offer_verifications.filter(v => v.offer_id === offer.id);
+        const hashInfo = db.document_hashes.find(h => h.offer_id === offer.id);
+        const item = {
+          ...offer,
+          verifications,
+          fileHash: hashInfo?.sha256_hash || offer.file_hash,
+        };
+        return req.query.fields ? projectFields(item, req.query.fields) : item;
+      });
 
       return success(res, { offers }, 'Candidate offers retrieved.');
     } catch (err) {

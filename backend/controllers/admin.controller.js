@@ -197,6 +197,10 @@ class AdminController {
 
       db.save();
 
+      const { cache } = require('../utils/cache.util');
+      cache.invalidatePrefix('GET:/api/fraud/blacklist');
+      cache.invalidatePrefix('GET:/api/admin/stats');
+
       AuditService.log({
         userId: req.user.id,
         userEmail: req.user.email,
@@ -248,6 +252,10 @@ class AdminController {
 
       db.blacklist.unshift(newEntry);
       db.save();
+
+      const { cache } = require('../utils/cache.util');
+      cache.invalidatePrefix('GET:/api/fraud/blacklist');
+      cache.invalidatePrefix('GET:/api/admin/stats');
 
       AuditService.log({
         userId: req.user.id,

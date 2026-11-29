@@ -227,6 +227,22 @@ const server = app.listen(env.PORT, '0.0.0.0', () => {
   logger.info(`  Frontend Web Application at: http://localhost:${env.PORT}`);
   logger.info(`  Environment: ${env.NODE_ENV}`);
   logger.info(`================================================================`);
+
+  // Pre-warm in-memory TTL cache for high-traffic public endpoints
+  try {
+    const { cache } = require('./utils/cache.util');
+    const FraudController = require('./controllers/fraud.controller');
+    const mockRes = {
+      statusCode: 200,
+      status: function(code) { this.statusCode = code; return this; },
+      setHeader: () => {},
+      json: (data) => cache.set('GET:/api/fraud/blacklist:public', data, 60)
+    };
+    FraudController.getPublicBlacklist({}, mockRes);
+    logger.info('[Cache] Pre-warmed public fraud blacklist in memory.');
+  } catch (e) {
+    // Non-critical cache warm fallback
+  }
 });
 
 // Graceful process shutdown

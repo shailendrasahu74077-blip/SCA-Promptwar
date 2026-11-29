@@ -269,6 +269,30 @@ class AuthController {
       'If an account with that email exists, password reset instructions have been dispatched.'
     );
   }
+
+  static async logout(req, res) {
+    try {
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.split(' ')[1];
+        const { revokeToken } = require('../middleware/auth.middleware');
+        revokeToken(token);
+      }
+
+      AuditService.log({
+        userId: req.user.id,
+        userEmail: req.user.email,
+        action: 'USER_LOGGED_OUT',
+        entityType: 'AUTH',
+        entityId: req.user.id,
+        req
+      });
+
+      return success(res, { loggedOut: true }, 'Successfully logged out. Session terminated.');
+    } catch (err) {
+      return error(res, 'Failed to log out.', 500);
+    }
+  }
 }
 
 module.exports = AuthController;

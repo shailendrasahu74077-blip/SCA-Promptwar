@@ -6,9 +6,7 @@ const { success } = require('../utils/response.util');
 
 router.post('/register', AuthController.register);
 router.post('/login', AuthController.login);
-router.post('/logout', authenticate, (req, res) => {
-  return success(res, {}, 'Logged out successfully.');
-});
+router.post('/logout', authenticate, AuthController.logout);
 router.post('/forgot-password', AuthController.forgotPassword);
 router.get('/me', authenticate, AuthController.getMe);
 

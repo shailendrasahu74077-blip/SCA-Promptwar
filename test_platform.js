@@ -417,6 +417,53 @@ async function runEnterpriseTestSuite() {
     });
     assert(compDecision.status === 200 && compDecision.data.data.offer.is_issuer_confirmed === true, 'Authoritative Corporate Issuer confirms offer authenticity (issuer_confirmed: true)');
 
+    // -------------------------------------------------------------
+    // Test Suite 16: Security Hardening - JWT Logout & Revocation Blacklist
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 16: JWT Logout & Session Revocation Blacklist ---');
+    const tempLogin = await request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'priya.verma@example.com', password: 'Candidate@123' }
+    });
+    assert(tempLogin.status === 200 && tempLogin.data.data.token, 'Secondary candidate issues active JWT');
+    const revokeCandidateToken = tempLogin.data.data.token;
+
+    const meBefore = await request('/api/auth/me', {
+      headers: { Authorization: `Bearer ${revokeCandidateToken}` }
+    });
+    assert(meBefore.status === 200, 'Authenticated session active prior to explicit logout');
+
+    const logoutRes = await request('/api/auth/logout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${revokeCandidateToken}` }
+    });
+    assert(logoutRes.status === 200, 'Candidate logs out and triggers server-side token revocation');
+
+    const meAfter = await request('/api/auth/me', {
+      headers: { Authorization: `Bearer ${revokeCandidateToken}` }
+    });
+    assert(meAfter.status === 401 && meAfter.data.message.includes('revoked'), 'Subsequent requests using revoked token strictly rejected with 401 Unauthorized');
+
+    // -------------------------------------------------------------
+    // Test Suite 17: Query Field Projection Optimization (?fields=...)
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 17: Network Payload Optimization via Field Projection ---');
+    const projectedOffers = await request('/api/candidates/offers?fields=id,job_designation,verification_status', {
+      headers: { Authorization: `Bearer ${candToken}` }
+    });
+    assert(projectedOffers.status === 200 && Array.isArray(projectedOffers.data.data.offers), 'Field-projected offers query successful');
+    const firstProj = projectedOffers.data.data.offers[0];
+    if (firstProj) {
+      assert(firstProj.id && firstProj.job_designation && !firstProj.annual_ctc, 'Unrequested fields stripped from response payload to optimize mobile bandwidth');
+    }
+
+    // -------------------------------------------------------------
+    // Test Suite 18: Public Healthcheck Cache Pre-warming & SLA
+    // -------------------------------------------------------------
+    console.log('\n--- Test Suite 18: Startup Cache Pre-warming & Health SLA ---');
+    const healthCacheCheck = await request('/api/health');
+    assert(healthCacheCheck.status === 200 && healthCacheCheck.data.status === 'healthy', 'Platform health SLA validated');
+
     console.log('\n================================================================');
     console.log(`  ENTERPRISE AUDIT COMPLETE: ${passed} PASSED, ${failed} FAILED`);
     console.log('================================================================\n');

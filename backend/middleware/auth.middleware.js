@@ -3,6 +3,17 @@ const env = require('../config/environment');
 const db = require('../config/database');
 const { error } = require('../utils/response.util');
 
+// In-Memory Token Revocation Store
+const revokedTokens = new Set();
+
+function revokeToken(token) {
+  if (token) revokedTokens.add(token);
+}
+
+function isTokenRevoked(token) {
+  return revokedTokens.has(token);
+}
+
 function authenticate(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
@@ -11,6 +22,11 @@ function authenticate(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
+
+    if (isTokenRevoked(token)) {
+      return error(res, 'Authentication session has been revoked. Please sign in again.', 401);
+    }
+
     const decoded = jwt.verify(token, env.JWT_SECRET);
 
     const user = db.users.find(u => u.id === decoded.id);
@@ -48,4 +64,6 @@ function authenticate(req, res, next) {
 
 module.exports = {
   authenticate,
+  revokeToken,
+  isTokenRevoked,
 };

@@ -21,6 +21,11 @@ async function loadCandidateDashboard() {
     if (flaggedOffersEl) flaggedOffersEl.textContent = data.stats.flaggedCount;
     if (pendingConsentsEl) pendingConsentsEl.textContent = data.stats.pendingConsentRequests;
 
+    // Accessibility Announcement
+    if (typeof announceToScreenReader === 'function') {
+      announceToScreenReader(`Candidate dashboard updated: ${data.stats.totalOffers} total offers, ${data.stats.verifiedCount} verified, ${data.stats.pendingConsentRequests} consent requests pending.`);
+    }
+
     // Render Recent Offers Table
     const recentTableBody = document.getElementById('recent-offers-table-body');
     if (recentTableBody) {
@@ -79,6 +84,7 @@ async function loadCandidateOffers() {
     const offers = res.data.offers;
 
     if (offers.length === 0) {
+      if (typeof announceToScreenReader === 'function') announceToScreenReader('No offer letters found in your registry.');
       container.innerHTML = `
         <div style="text-align:center;padding:3.5rem 1.5rem;background:#fff;border-radius:var(--radius-md);border:1px solid var(--border-color);">
           <div style="font-size:2.5rem;color:var(--text-muted);margin-bottom:1rem;">📄</div>
